@@ -9,7 +9,7 @@ export default function ProductList({ products = [], onEdit, onDelete }) {
         {products.map((p) => (
           <div className="col" key={p.id}>
             <div className="card h-100 shadow-sm">
-              <img src={p.image} className="card-img-top p-3" alt={p.title} style={{height:200, objectFit:'contain', background:'#fff'}} />
+              <img src={p.image} className="card-img-top p-3" alt={p.title} style={{height: 200,width: 200, objectFit:'contain', background:'#fff'}} />
               <div className="card-body d-flex flex-column">
                 <h5 className="card-title" style={{fontSize:14}}>{p.title}</h5>
                 <p className="card-text text-muted mb-2" style={{fontSize:13}}>{p.category}</p>

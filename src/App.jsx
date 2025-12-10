@@ -109,12 +109,12 @@ export default function App() {
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
-            <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setCurrentPage(1) }}>
+            {/* <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setCurrentPage(1) }}>
               <option value={4}>4 / page</option>
               <option value={8}>8 / page</option>
               <option value={12}>12 / page</option>
-            </select>
-            <button onClick={() => { setSearch(''); setCategory(''); setCurrentPage(1) }}>Reset</button>
+            </select> */}
+            {/* <button onClick={() => { setSearch(''); setCategory(''); setCurrentPage(1) }}>Reset</button> */}
           </div>
         </div>
       </section>
@@ -122,7 +122,7 @@ export default function App() {
       <main>
         {loading && <p>Loading products...</p>}
         {error && <p className="error">{error}</p>}
-        <ProductList products={paginated} onEdit={(p) => { setEditing(p); setModalOpen(true) }} onDelete={handleDelete} />
+        <ProductList products={paginated} onEdit={(p) => { console.log('Edit requested', p && p.id); setEditing(p); setTimeout(() => setModalOpen(true), 0) }} onDelete={handleDelete} />
 
         <div className="pagination">
           <button onClick={() => setCurrentPage((n) => Math.max(1, n - 1))} disabled={current === 1}>Prev</button>
