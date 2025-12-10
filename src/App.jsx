@@ -9,6 +9,7 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(null)
+  const [editingId, setEditingId] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
@@ -24,7 +25,12 @@ export default function App() {
     setError(null)
     try {
       const res = await getProducts()
-      setProducts(res.data)
+      // Normalize IDs to ensure consistency
+      const normalizedProducts = res.data.map(p => ({
+        ...p,
+        id: Number(p.id) || p.id
+      }))
+      setProducts(normalizedProducts)
     } catch (err) {
       setError('Failed to fetch products')
     } finally {
@@ -44,29 +50,59 @@ export default function App() {
   const handleAdd = async (product) => {
     try {
       const res = await addProduct(product)
-      setProducts((p) => [res.data, ...p])
+      
+      // Always generate a unique ID for new products to avoid API ID conflicts
+      const uniqueId = `local_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      const newProduct = {
+        ...res.data,
+        id: uniqueId,
+        apiId: res.data.id  // Store the API ID separately
+      }
+      console.log('New product created with unique ID:', newProduct.id, 'API ID:', newProduct.apiId)
+      setProducts((p) => [newProduct, ...p])
       setModalOpen(false)
     } catch (err) {
       alert('Failed to add product')
     }
   }
 
-  const handleUpdate = async (id, updated) => {
+  const handleUpdate = async (product, updated) => {
     try {
-      const res = await updateProduct(id, updated)
-      setProducts((p) => p.map((it) => (it.id === id ? res.data : it)))
+      // Use API ID if available, otherwise use regular ID (for fetched products)
+      const apiId = product.apiId || product.id
+      const localId = product.id
+      
+      const res = await updateProduct(apiId, updated)
+      setProducts((prevProducts) => {
+        const newProducts = prevProducts.map((it) => {
+          if (it.id === localId) {
+            return { 
+              ...res.data, 
+              id: localId,
+              apiId: apiId
+            }
+          }
+          return it
+        })
+        return newProducts
+      })
       setEditing(null)
+      setEditingId(null)
       setModalOpen(false)
     } catch (err) {
       alert('Failed to update product')
     }
   }
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (product) => {
     if (!window.confirm('Delete this product?')) return
     try {
-      await deleteProduct(id)
-      setProducts((p) => p.filter((it) => it.id !== id))
+      // Use API ID if available, otherwise use regular ID (for fetched products)
+      const apiId = product.apiId || product.id
+      const localId = product.id
+      
+      await deleteProduct(apiId)
+      setProducts((p) => p.filter((it) => it.id !== localId))
     } catch (err) {
       alert('Failed to delete product')
     }
@@ -74,6 +110,7 @@ export default function App() {
 
   const openEdit = (p) => {
     setEditing(p)
+    setEditingId(p.id)
     // open modal on next tick to avoid event ordering issues
     setTimeout(() => setModalOpen(true), 0)
   }
@@ -90,17 +127,17 @@ export default function App() {
         <h1>Product Management Dashboard</h1>
       </header>
 
-      <section className="controls">
-        <div className="left">
-          <button className="add-btn" onClick={() => { setEditing(null); setModalOpen(true) }}>+ Add Product</button>
-        </div>
-        <div className="right">
+      <section className="controls d-flex justify-content-between align-items-center mb-3">
+        
+        <div className="right d-flex  align-items-center gap-2">
           <div className="search-row">
             <input
               placeholder="Search by title..."
               value={search}
               onChange={(e) => { setSearch(e.target.value) }}
             />
+            </div>
+             <div className="search-row">
             <select value={category} onChange={(e) => { setCategory(e.target.value) }}>
               <option value="">All categories</option>
               {categories.map((c) => (
@@ -109,6 +146,9 @@ export default function App() {
             </select>
            
           </div>
+          <div className="left">
+          <button className="add-btn" onClick={() => { setEditing(null); setModalOpen(true) }}>+ Add Product</button>
+        </div>
         </div>
       </section>
 
@@ -119,12 +159,12 @@ export default function App() {
         <ProductList products={filtered} onEdit={openEdit} onDelete={handleDelete} />
 
         {modalOpen && (
-          <Modal title={editing ? 'Edit Product' : 'Add Product'} onClose={() => setModalOpen(false)}>
+          <Modal title={editing ? 'Edit Product' : 'Add Product'} onClose={() => { setModalOpen(false); setEditingId(null); setEditing(null); }}>
             <ProductForm
-              key={editing ? editing.id : 'new'}
+              key={editingId || 'new'}
               initialData={editing}
-              onCancel={() => setModalOpen(false)}
-              onSubmit={(data) => (editing ? handleUpdate(editing.id, data) : handleAdd(data))}
+              onCancel={() => { setModalOpen(false); setEditingId(null); setEditing(null); }}
+              onSubmit={(data) => (editing ? handleUpdate(editing, data) : handleAdd(data))}
             />
           </Modal>
         )}
