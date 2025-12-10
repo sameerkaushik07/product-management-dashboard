@@ -72,19 +72,17 @@ export default function App() {
     }
   }
 
+  const openEdit = (p) => {
+    setEditing(p)
+    // open modal on next tick to avoid event ordering issues
+    setTimeout(() => setModalOpen(true), 0)
+  }
+
   const filtered = products.filter((p) => {
     const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase())
     const matchesCategory = category ? p.category === category : true
     return matchesSearch && matchesCategory
   })
-
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1)
-  const [perPage, setPerPage] = useState(8)
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage))
-  const current = Math.min(currentPage, totalPages)
-  const start = (current - 1) * perPage
-  const paginated = filtered.slice(start, start + perPage)
 
   return (
     <div className="container">
@@ -101,20 +99,15 @@ export default function App() {
             <input
               placeholder="Search by title..."
               value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1) }}
+              onChange={(e) => { setSearch(e.target.value) }}
             />
-            <select value={category} onChange={(e) => { setCategory(e.target.value); setCurrentPage(1) }}>
+            <select value={category} onChange={(e) => { setCategory(e.target.value) }}>
               <option value="">All categories</option>
               {categories.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
-            {/* <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setCurrentPage(1) }}>
-              <option value={4}>4 / page</option>
-              <option value={8}>8 / page</option>
-              <option value={12}>12 / page</option>
-            </select> */}
-            {/* <button onClick={() => { setSearch(''); setCategory(''); setCurrentPage(1) }}>Reset</button> */}
+           
           </div>
         </div>
       </section>
@@ -122,15 +115,8 @@ export default function App() {
       <main>
         {loading && <p>Loading products...</p>}
         {error && <p className="error">{error}</p>}
-        <ProductList products={paginated} onEdit={(p) => { console.log('Edit requested', p && p.id); setEditing(p); setTimeout(() => setModalOpen(true), 0) }} onDelete={handleDelete} />
 
-        <div className="pagination">
-          <button onClick={() => setCurrentPage((n) => Math.max(1, n - 1))} disabled={current === 1}>Prev</button>
-          {Array.from({ length: totalPages }).map((_, i) => (
-            <button key={i} className={current === i + 1 ? 'active' : ''} onClick={() => setCurrentPage(i + 1)}>{i + 1}</button>
-          ))}
-          <button onClick={() => setCurrentPage((n) => Math.min(totalPages, n + 1))} disabled={current === totalPages}>Next</button>
-        </div>
+        <ProductList products={filtered} onEdit={openEdit} onDelete={handleDelete} />
 
         {modalOpen && (
           <Modal title={editing ? 'Edit Product' : 'Add Product'} onClose={() => setModalOpen(false)}>
