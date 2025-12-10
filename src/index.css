@@ -1,0 +1,61 @@
+:root{
+  --bg: #f5f7fb;
+  --card: #fff;
+  --accent: #2563eb;
+  --danger: #dc2626;
+}
+*{box-sizing:border-box}
+body{font-family:Inter,Segoe UI,Arial;background:var(--bg);margin:0;padding:20px}
+.container{max-width:1100px;margin:0 auto}
+header h1{margin:0 0 16px}
+.controls{display:flex;gap:16px;margin-bottom:16px}
+.left{flex:1}
+.right{width:380px}
+.product-form{background:var(--card);padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.product-form h2{margin:0 0 12px;font-size:16px}
+.product-form input,.product-form textarea{width:100%;padding:8px;margin-bottom:8px;border:1px solid #e2e8f0;border-radius:6px}
+.product-form textarea{min-height:80px}
+.form-actions{display:flex;gap:8px}
+.form-actions button{padding:8px 12px;border-radius:6px;border:none;background:var(--accent);color:#fff}
+.form-actions button[type="button"]{background:#6b7280}
+.search-row{display:flex;gap:8px;align-items:center}
+.search-row input{flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:6px}
+.search-row select{padding:8px;border-radius:6px}
+.product-list table{width:100%;border-collapse:collapse;background:var(--card);border-radius:8px;overflow:hidden}
+.product-list th,.product-list td{padding:8px;text-align:left;border-bottom:1px solid #eef2f7}
+.product-list img{width:48px;height:48px;object-fit:contain}
+.product-list .img-cell{width:64px}
+.product-list button{padding:6px 10px;border-radius:6px;border:none;background:#3b82f6;color:#fff;margin-right:6px}
+.product-list button.danger{background:var(--danger)}
+.error{color:var(--danger)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--card);width:100%;max-width:720px;border-radius:8px;box-shadow:0 10px 30px rgba(2,6,23,0.2);overflow:hidden}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eef2f7}
+.modal-header h3{margin:0;font-size:16px}
+.modal-header .close{background:transparent;border:none;font-size:22px;line-height:1;cursor:pointer}
+.modal-body{padding:12px}
+
+/* Add button */
+.add-btn{padding:10px 14px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-weight:600}
+
+/* pagination */
+.pagination{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:16px}
+.pagination button{padding:8px 10px;border-radius:6px;border:1px solid #e6eefb;background:#fff}
+.pagination button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Responsive: small screens show cards */
+/* .card-list{display:block} */
+/* Using Bootstrap cards now; keep a small gap for the grid */
+.card-list { margin-top: 1rem }
+
+@media (max-width: 800px){
+  .controls{flex-direction:column}
+  .right{width:100%}
+  .table-wrapper{overflow-x:auto}
+  .product-list table{min-width:700px}
+  .card-list{display:block}
+  .product-list table{display:none}
+}
+
